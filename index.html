@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20 lanes, 16 points: checking Figure 5e of a 2017 Oncogene paper</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="An independent, reproducible check of the claim that four patient measurements were dropped from Figure 5e of Matsuura et al., Oncogene 2017.">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f7f6f3; --surface:#ffffff; --surface-2:#f1efea; --line:#dedbd3;
+  --text:#191919; --text-2:#5f5f5f; --text-3:#8a8a8a;
+  --resp:#257de0; --resist:#f47230; --neutral:#8c8c8c; --neutral-fill:#c9c6be;
+  --good:#0aac23; --warn:#b97a00; --crit:#dc3c3d; --accent:#191919;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --bg:#121212; --surface:#191919; --surface-2:#222222; --line:#343434;
+    --text:#efefef; --text-2:#a8a8a8; --text-3:#7c7c7c;
+    --resp:#338ced; --resist:#e76624; --neutral:#8a8a8a; --neutral-fill:#4a4a4a;
+    --good:#0aac23; --warn:#fbb315; --crit:#eb6263; --accent:#efefef;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit;text-decoration-color:var(--text-3);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--text)}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:6px 11px;border-radius:999px;text-decoration:none;color:var(--text-2);font-size:14px}
+nav a[aria-current="page"]{background:var(--accent);color:var(--bg)}
+nav a:hover:not([aria-current="page"]){background:var(--surface-2);color:var(--text)}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 80px}
+section.view{display:none}
+section.view.on{display:block}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.12;letter-spacing:-.025em;margin:8px 0 14px;max-width:20ch}
+h2{font-size:26px;letter-spacing:-.015em;line-height:1.2;margin:0 0 8px}
+h3{font-size:18px;margin:30px 0 8px}
+p{margin:0 0 14px;max-width:72ch}
+.lede{font-size:19px;color:var(--text-2);max-width:62ch}
+.kicker{font-size:13px;text-transform:uppercase;letter-spacing:.09em;color:var(--text-3);font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.verdict{display:flex;flex-direction:column;gap:6px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.tag i{width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;font-style:normal;font-size:12px;color:#fff}
+.tag.yes i{background:var(--good)} .tag.no i{background:var(--crit)} .tag.unk i{background:var(--warn)}
+.verdict h3{margin:2px 0 0;font-size:17px;line-height:1.3}
+.verdict p{font-size:14.5px;color:var(--text-2);margin:0}
+.stat{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.statlab{font-size:13.5px;color:var(--text-2);margin-top:6px}
+.note{font-size:14px;color:var(--text-2)}
+.callout{border-left:3px solid var(--text);padding:4px 0 4px 16px;margin:18px 0;max-width:70ch}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--text-2);margin:6px 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:11px;height:11px;display:inline-block}
+.sw.r{background:var(--resp);border-radius:50%} .sw.s{background:var(--resist)} .sw.x{border:1.5px dashed var(--neutral);background:transparent}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--text-2);font:12px system-ui,sans-serif}
+svg .ttl{fill:var(--text);font-weight:700;font-size:14px}
+svg .axis{stroke:var(--line);stroke-width:1}
+svg .grid{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+svg .ref{stroke:var(--crit);stroke-width:1.5;stroke-dasharray:5 4}
+svg .whisk{stroke:var(--text);stroke-width:1.5}
+.hit{cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.countrow{display:grid;grid-template-columns:minmax(150px,230px) 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.countrow:last-child{border-bottom:0}
+.dots{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.dot{width:16px;height:16px;background:var(--resp);border-radius:50%}
+.dot.s{background:var(--resist);border-radius:3px}
+.dot.gap{background:transparent;border:1.5px dashed var(--neutral)}
+.dots .sep{width:10px}
+.countnum{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.where{font-weight:600}.where small{display:block;font-weight:400;color:var(--text-2);font-size:13px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 12px}
+button,select{font:inherit;font-size:14px;padding:7px 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
+button:hover{border-color:var(--text-3)}
+button[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.readout div{background:var(--surface-2);border-radius:10px;padding:10px 12px}
+.readout b{display:block;font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.readout span{font-size:12.5px;color:var(--text-2)}
+#tip{position:fixed;pointer-events:none;z-index:50;background:var(--text);color:var(--bg);padding:7px 10px;border-radius:8px;font-size:13px;line-height:1.35;max-width:260px;opacity:0;transition:opacity .08s}
+#tip b{font-weight:700}
+figure{margin:0}
+figure img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff}
+figcaption{font-size:13px;color:var(--text-2);margin-top:8px}
+pre{background:var(--surface-2);border-radius:10px;padding:14px;overflow-x:auto;font:13px/1.5 var(--mono);margin:8px 0 16px}
+code{font:13.5px var(--mono);background:var(--surface-2);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+ol.steps>li{counter-increment:s;position:relative;padding:0 0 26px 52px;border-left:1px solid var(--line);margin-left:17px}
+ol.steps>li:last-child{border-left-color:transparent}
+ol.steps>li::before{content:counter(s);position:absolute;left:-17px;top:-2px;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:15px}
+ol.steps h3{margin:0 0 6px}
+details{margin:10px 0}
+summary{cursor:pointer;color:var(--text-2);font-size:14px}
+footer{max-width:1080px;margin:0 auto;padding:0 20px 50px;color:var(--text-3);font-size:13px}
+.next{margin-top:34px;display:flex;justify-content:flex-end}
+.next a{font-weight:600;text-decoration:none;border:1px solid var(--line);background:var(--surface);padding:10px 16px;border-radius:10px}
+ul.plain{padding-left:20px;margin:0 0 14px;max-width:72ch}
+ul.plain li{margin-bottom:7px}
+@media (max-width:640px){.countrow{grid-template-columns:1fr auto}.countrow .dots{grid-column:1/-1;order:3}}
+</style>
+</head>
+<body>
+<header class="top"><div class="bar">
+  <span class="brand">20 lanes, 16 points</span>
+  <nav id="nav">
+    <a href="#/overview">Overview</a>
+    <a href="#/counts">The counts</a>
+    <a href="#/reproduce">The p-values</a>
+    <a href="#/lanes">The four missing lanes</a>
+    <a href="#/method">Methodology</a>
+    <a href="#/limits">Limits &amp; sources</a>
+  </nav>
+</div></header>
+
+<main>
+<!-- ================= OVERVIEW ================= -->
+<section class="view" id="overview">
+  <div class="kicker">Independent check · 28 December 2026</div>
+  <h1>A real discrepancy, but not proof of fraud</h1>
+  <p class="lede">A viral post says four patient measurements were dropped from a 2017 cancer paper whose senior author is now MIT's president, turning a non-significant result into a significant one. We pulled the paper and re-measured the figure ourselves. Here is what holds up, what doesn't, and what nobody can tell from the published record.</p>
+
+  <div class="grid g4" style="margin:22px 0 8px">
+    <div class="card"><div class="stat">20</div><div class="statlab">tumor samples on the blot (Fig. 5d) and in the Methods</div></div>
+    <div class="card"><div class="stat">19</div><div class="statlab">patients in the supplementary table (Fig. S5B)</div></div>
+    <div class="card"><div class="stat">16</div><div class="statlab">points in each quantification plot (Fig. 5e)</div></div>
+    <div class="card"><div class="stat">0</div><div class="statlab">sentences in the paper explaining the difference</div></div>
+  </div>
+
+  <h3>What we found</h3>
+  <div class="grid g2">
+    <div class="card verdict"><span class="tag yes"><i>✓</i>Confirmed</span>
+      <h3>The sample counts do not agree, and the paper does not say why</h3>
+      <p>Methods and the blot say 20 tumors (11 responsive, 9 resistant). The supplementary table says 19 (10 and 9). Every plot in Fig. 5e shows 16 points (9 and 7). No exclusion is described anywhere.</p></div>
+    <div class="card verdict"><span class="tag yes"><i>✓</i>Confirmed</span>
+      <h3>The published p-values are honest arithmetic on the 16 plotted points</h3>
+      <p>We read the points off the figure and reran the t-test. UBR5 comes out at 0.0186 against a published 0.0190; Dyrk2 and Cdh1 match to four decimals. Nothing was miscalculated.</p></div>
+    <div class="card verdict"><span class="tag unk"><i>?</i>Cannot be settled</span>
+      <h3>Whether all 20 samples would have missed significance</h3>
+      <p>The post puts the all-samples UBR5 result at p ≈ 0.054. Our own estimate from the published blot image ranges from 0.029 to 0.088 depending on reasonable measurement choices. It sits on the 0.05 line and falls on either side.</p></div>
+    <div class="card verdict"><span class="tag no"><i>✕</i>Not supported</span>
+      <h3>That this shows fraud</h3>
+      <p>The same four-sample gap appears in all four proteins, including MOAP-1, which was reported as not significant. That fits four samples leaving the whole analysis better than it fits points being pruned from one plot. Intent cannot be read from a figure.</p></div>
+  </div>
+
+  <div class="callout"><p style="margin:0"><b>The short version.</b> The paper has an unexplained gap between the samples it shows and the samples it analyzes. That is a legitimate reporting problem, and the authors or the journal are the ones who can explain it. The evidence available publicly does not show that the gap was created to manufacture a result.</p></div>
+
+  <h3>The paper</h3>
+  <p>Matsuura K, Huang N-J, Cocce K, Zhang L, Kornbluth S. <i>Downregulation of the proapoptotic protein MOAP-1 by the UBR5 ubiquitin ligase and its role in ovarian cancer resistance to cisplatin.</i> Oncogene 36, 1698–1706 (2017). <a href="https://doi.org/10.1038/onc.2016.336">doi:10.1038/onc.2016.336</a> · <a href="https://europepmc.org/article/PMC/PMC5447866">open-access copy (PMC5447866)</a></p>
+  <p>The claim concerns one part of one figure: the patient tumor data in Fig. 5d and 5e. The paper's central experiments, in cultured cell lines, are separate and are not part of this dispute.</p>
+  <p class="note">The allegation was reported by <a href="https://clashreport.com/world/articles/mit-president-s-cancer-paper-questioned-over-4-allegedly-dropped-measurements-0mxj366m6rfr">Clash Report on 27 December 2026</a>, attributing it to a pseudonymous account on X. The article itself calls the fraud claim unverified.</p>
+  <div class="next"><a href="#/counts">Next: the counts →</a></div>
+</section>
+
+<!-- ================= COUNTS ================= -->
+<section class="view" id="counts">
+  <div class="kicker">Finding 1</div>
+  <h2>One paper, four different sample counts</h2>
+  <p class="lede">You do not need any statistics for this part. It is a matter of counting what the paper itself says and shows.</p>
+  <div class="legend"><span><i class="sw r"></i>Cisplatin-responsive</span><span><i class="sw s"></i>Cisplatin-resistant</span><span><i class="sw x"></i>Missing relative to the 20 lanes</span></div>
+  <div class="card" id="countchart"></div>
+
+  <h3>What the paper says, in its own words</h3>
+  <div class="scroll"><table>
+    <tr><th>Where</th><th>Text</th><th class="num">Count</th></tr>
+    <tr><td>Methods, “Tissue specimens”</td><td>“Frozen specimens from N=20 women with serous epithelial ovarian cancer were used in this study”</td><td class="num">20</td></tr>
+    <tr><td>Fig. 5d legend</td><td>“from 11 or 9 patients, cisplatin-responsive or cisplatin-resistant group, respectively”</td><td class="num">11 + 9</td></tr>
+    <tr><td>Supplementary Fig. S5B</td><td>“Total (n = 19) · Responders (n = 10) · Non-responders (n = 9)”</td><td class="num">10 + 9</td></tr>
+    <tr><td>Fig. 5e legend</td><td>“Quantification results of panel (d) … plotted as means±s.d.” No n is given.</td><td class="num">9 + 7 plotted</td></tr>
+    <tr><td>Methods, “Statistical analysis”</td><td>“Exact number of sample size (n) is indicated in the figure legend. Values are shown as mean±s.e.m.”</td><td class="num">—</td></tr>
+  </table></div>
+  <p class="note" style="margin-top:12px">A smaller inconsistency sits alongside: the Fig. 5e legend says the bars are standard deviations, while the Methods say values are shown as standard errors. The bars as drawn match standard deviations.</p>
+
+  <h3>See it in the figure</h3>
+  <p>Panel <b>d</b> is the blot: count the lanes under “cisplatin responsive” and “cisplatin resistant”. Panel <b>e</b> is the quantification: count the circles and squares in any of the four plots.</p>
+  <div class="grid g2">
+    <figure class="card"><a href="assets/figure5.jpg"><img src="assets/figure5.jpg" alt="Figure 5 of Matsuura et al. 2017, showing immunoblots of 20 patient tumor samples in panel d and four scatter plots with 16 points each in panel e" loading="lazy"></a>
+      <figcaption>Figure 5, reproduced unaltered (resized only) from Matsuura et al., Oncogene 2017, © The Authors, <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a>. Click to open full size.</figcaption></figure>
+    <figure class="card"><a href="assets/supp-figure-s5.jpg"><img src="assets/supp-figure-s5.jpg" alt="Supplementary Figure S5 of Matsuura et al. 2017. Panel B is a patient table headed Total n = 19, Responders n = 10, Non-responders n = 9" loading="lazy"></a>
+      <figcaption>Supplementary Figure S5, same source and license. Panel B is the patient table with n = 19.</figcaption></figure>
+  </div>
+  <div class="next"><a href="#/reproduce">Next: the p-values →</a></div>
+</section>
+
+<!-- ================= REPRODUCE ================= -->
+<section class="view" id="reproduce">
+  <div class="kicker">Finding 2</div>
+  <h2>The published p-values come from the 16 plotted points</h2>
+  <p class="lede">If the p-values in the paper had been mistyped or miscalculated, a t-test on the plotted points would not reproduce them. It does.</p>
+  <p>We extracted the full-resolution figure from the article PDF, located every marker by image analysis, converted pixel positions to values using the axis ticks, and ran the same test the paper names: an unpaired, two-tailed Student's t-test. The charts below are redrawn from those extracted values. Hover any point for its value.</p>
+  <div class="legend"><span><i class="sw r"></i>Responsive (circles)</span><span><i class="sw s"></i>Resistant (squares)</span><span>Lines: mean ± s.d., recomputed from the points</span></div>
+  <div class="grid" id="scatters" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))"></div>
+
+  <h3>Published against recomputed</h3>
+  <div class="card scroll"><table id="ptable"></table></div>
+  <p class="note" style="margin-top:12px">MOAP-1 differs in the third decimal because two of its markers overlap in the figure, which limits how precisely they can be read. As a second check, the means and error bars drawn in the paper's own plots match the means and standard deviations of our extracted points to within 0.005.</p>
+  <div class="callout"><p style="margin:0"><b>What this rules out.</b> The p-values were not mistyped or miscalculated: they follow from the points in the plots. The analysis is internally consistent for 9 responsive and 7 resistant samples. The open question is only which samples those were, and why the other four are absent.</p></div>
+  <div class="next"><a href="#/lanes">Next: the four missing lanes →</a></div>
+</section>
+
+<!-- ================= LANES ================= -->
+<section class="view" id="lanes">
+  <div class="kicker">Finding 3</div>
+  <h2>What would all 20 samples have shown?</h2>
+  <p class="lede">This is the heart of the allegation, and it is the part that cannot be answered from the published paper. We can only estimate it, and the estimate is not stable enough to decide the question.</p>
+  <p>The raw measurements were never published. The only route is to re-measure the bands in the published blot image: how dark each band is, divided by the loading stain for that lane, which is the method the paper describes. A compressed image with saturated bands is a poor substitute for the original scans, so treat everything on this page as rough.</p>
+
+  <h3>Try it: choose which lanes to leave out</h3>
+  <p>Each bar is one tumor sample from the blot, in lane order. Click a bar to leave it out or put it back, and watch the t-test update.</p>
+  <div class="card">
+    <div class="controls">
+      <label class="note" for="prot">Protein</label>
+      <select id="prot"><option>UBR5</option><option>Dyrk2</option><option>Cdh1</option><option>MOAP-1</option></select>
+      <button id="pAll">All 20 lanes</button>
+      <button id="pFit">Best match to the published plots</button>
+      <button id="pBlank">Leave out the two blank UBR5 lanes</button>
+    </div>
+    <div class="legend"><span><i class="sw r"></i>Responsive, lanes 1–11</span><span><i class="sw s"></i>Resistant, lanes 12–20</span><span><i class="sw x"></i>Left out</span></div>
+    <div id="lanechart"></div>
+    <div class="readout" id="readout"></div>
+    <p class="note" id="lanenote" style="margin:0"></p>
+  </div>
+
+  <h3>The answer depends on which four you remove</h3>
+  <p>There are 1,980 ways to leave out two responsive and two resistant samples. This histogram shows the p-value each one would give for the protein selected above, using our image-based measurements.</p>
+  <div class="card"><div id="hist"></div><p class="note" id="histnote" style="margin:8px 0 0"></p></div>
+
+  <h3>The all-20 estimate moves with the measurement settings</h3>
+  <p>Re-measuring a blot involves choices: how wide a strip to sample in each lane, how to subtract the background, and what to divide by. We ran 27 combinations. Each dot is the all-20-lanes p-value under one combination.</p>
+  <div class="card"><div id="sens"></div>
+    <details><summary>Show all 27 settings as a table</summary><div class="scroll"><table id="senstable"></table></div></details>
+  </div>
+  <div class="callout"><p style="margin:0"><b>What this means for the “0.054” claim.</b> For UBR5, the estimate lands below 0.05 under 18 of the 27 settings and above it under 9. Using the paper's own normalization (the loading stain), it ranges from 0.046 to 0.088. So the claim is plausible, and so is its opposite. Dyrk2 and Cdh1 stay below 0.05 under most settings, and MOAP-1 never gets close.</p></div>
+
+  <h3>Can we tell which four were dropped?</h3>
+  <p>Not reliably. We searched for the single set of four lanes whose removal best reproduces all four published plots at once. The best candidate removes lanes 6, 11, 13 and 16, but several other sets fit almost as well, and the fit is loose for every one of them.</p>
+  <ul class="plain">
+    <li>Lane 11 is the strongest UBR5 band among responsive patients. Removing it helps the paper's conclusion.</li>
+    <li>Lane 16 is a strong band among resistant patients. Removing it hurts the conclusion.</li>
+    <li>Two responsive lanes (2 and 7) show almost no UBR5 at all, yet the published plot has only one point at zero. If one of those was removed, that also hurts the conclusion.</li>
+  </ul>
+  <p>A set of exclusions chosen to rig the result would be expected to point one way. This pattern does not, though the measurements are too rough to lean on.</p>
+  <div class="next"><a href="#/method">Next: methodology →</a></div>
+</section>
+
+<!-- ================= METHOD ================= -->
+<section class="view" id="method">
+  <div class="kicker">How we checked</div>
+  <h2>Methodology</h2>
+  <p class="lede">Every number on this site comes from scripts in the repository, run against the open-access copy of the paper. Nothing depends on data we cannot share.</p>
+  <pre><code>git clone https://github.com/ojimba01/fig5e-check
+cd fig5e-check
+bash analysis/run_all.sh     # needs curl, poppler-utils, ImageMagick, python3 + numpy</code></pre>
+
+  <ol class="steps">
+    <li><h3>Read the allegation, then set it aside</h3>
+      <p>We took three testable statements from the news report: 20 tumors were blotted, 16 points were plotted, and the omission moved the UBR5 p-value from about 0.054 to 0.019. We then worked only from the paper, not from the post's analysis, which we have not seen.</p></li>
+    <li><h3>Get the primary source</h3>
+      <p>The paper is open access. We downloaded the article PDF, its XML full text and both supplementary files from PubMed Central's public data bucket. Script: <a href="https://github.com/ojimba01/fig5e-check/blob/main/analysis/fetch.sh"><code>analysis/fetch.sh</code></a>.</p>
+      <p>Figure 5 is embedded in the PDF at 3340 × 4558 pixels. We extracted that image directly with <code>pdfimages</code>, without rendering or rescaling, so the measurements are made on the publisher's own pixels.</p></li>
+    <li><h3>Count what the paper states</h3>
+      <p>We searched the full text for every statement about patients, sample sizes and statistics, and read the supplementary patient table. This produced the 20 / 11+9 / 19 / 16 comparison. No image analysis is involved in this step.</p></li>
+    <li><h3>Read the plotted points off Fig. 5e</h3>
+      <p>Script: <a href="https://github.com/ojimba01/fig5e-check/blob/main/analysis/digitize.py"><code>analysis/digitize.py</code></a>. For each of the four plots it:</p>
+      <ul class="plain">
+        <li>finds the y axis and its tick marks, and fits a straight line from pixel row to axis value (the worst tick is off by 0.002 units);</li>
+        <li>erodes the image so that thin lines disappear and only the solid markers remain;</li>
+        <li>takes the center of each remaining blob as one data point;</li>
+        <li>separately reads the drawn mean and error-bar lines, as a check that does not depend on the markers.</li>
+      </ul>
+      <p>One manual step: in the UBR5 plot a responsive marker sits exactly on the x axis and is fused with the axis line, so the detector cannot isolate it. We added it at 0.0. The paper's drawn mean (0.595) is reproduced only with that ninth point; eight points alone give 0.668.</p></li>
+    <li><h3>Rerun the paper's test</h3>
+      <p>The Methods name an unpaired, two-tailed Student's t-test. We implemented it directly and applied it to the extracted points. We also jittered the UBR5 points by the size of the digitizing error 2,000 times; the p-value stayed between 0.0165 and 0.0207, so the match with the published 0.0190 is not an accident of rounding.</p></li>
+    <li><h3>Estimate the 20-lane values from the blot</h3>
+      <p>Script: <a href="https://github.com/ojimba01/fig5e-check/blob/main/analysis/densito.py"><code>analysis/densito.py</code></a>. The blot is divided into 20 equal lanes. For each lane and each protein we sum the darkness of the band above the lane's own background, then divide by the average darkness of that lane in the Coomassie loading stain, following the paper's description.</p>
+      <p>This is the weakest step. The strongest bands are saturated in the published image (peak darkness about 227 of 255 in ten UBR5 lanes), which compresses exactly the values that matter most.</p></li>
+    <li><h3>Stress-test the estimate</h3>
+      <p>Script: <a href="https://github.com/ojimba01/fig5e-check/blob/main/analysis/export.py"><code>analysis/export.py</code></a>. We repeated the measurement with three lane widths, three background levels and three normalizers (loading stain, Hsp70, none). We report the whole range, because picking one setting would let us produce whichever answer we liked.</p></li>
+    <li><h3>Look for the missing four</h3>
+      <p>Script: <a href="https://github.com/ojimba01/fig5e-check/blob/main/analysis/joint.py"><code>analysis/joint.py</code></a>. For each of the 1,980 ways to drop two responsive and two resistant lanes, we compared the remaining 16 values with the published points for all four proteins. No candidate stands out clearly, so we do not claim to have identified them.</p></li>
+    <li><h3>Rerun everything from scratch</h3>
+      <p>Before publishing we deleted our working files, ran <code>run_all.sh</code> on a clean download, and confirmed the same numbers came out. The page you are reading draws its charts from <a href="data/data.json"><code>data/data.json</code></a>, the output of that run, and recomputes the t-tests in your browser.</p></li>
+  </ol>
+  <p class="note">The analysis was carried out with Claude Code, an AI coding assistant, working under human direction. That is a reason to check the scripts, not to trust them; they are short and they are all in the repository.</p>
+  <div class="next"><a href="#/limits">Next: limits and sources →</a></div>
+</section>
+
+<!-- ================= LIMITS ================= -->
+<section class="view" id="limits">
+  <div class="kicker">What this does and does not show</div>
+  <h2>Limits and sources</h2>
+  <h3>What we did not do</h3>
+  <ul class="plain">
+    <li><b>We did not see raw data.</b> The original scans and the spreadsheet behind Fig. 5e are not public. Only they can show which samples were analyzed and what the full set gives.</li>
+    <li><b>We did not review the original post or its analysis.</b> We know it through one news report. We did not test its separate claim about public cancer datasets (p = 0.107 in 24 patients).</li>
+    <li><b>We could not read PubPeer or the journal's article page.</b> Both refused automated requests. Crossref lists no correction, retraction or expression of concern for the paper as of 28 December 2026, but we have not confirmed that on the journal's site.</li>
+    <li><b>We did not contact the authors, MIT, Duke or the journal.</b> The news report says none had responded publicly.</li>
+  </ul>
+  <h3>Explanations we cannot tell apart</h3>
+  <ul class="plain">
+    <li>Four samples failed a quality check (for example degraded protein or poor loading) and were left out without the paper saying so.</li>
+    <li>The quantification was done on an earlier or different blot from the one shown.</li>
+    <li>Record-keeping errors, which the mismatch between 20 and 19 patients also hints at.</li>
+    <li>Samples were removed because of the values they gave.</li>
+  </ul>
+  <p>Only the last would be misconduct, and nothing in the published record separates it from the others. Any of the first three is still a reporting failure: exclusions should be stated and justified.</p>
+  <h3>What would settle it</h3>
+  <p>The authors' quantification values for all 20 lanes, with a record of which were excluded, when and why. A correction to the paper stating the true n for Fig. 5e would resolve the reporting problem whatever the answer.</p>
+  <h3>Sources</h3>
+  <ul class="plain">
+    <li>The paper: <a href="https://doi.org/10.1038/onc.2016.336">doi:10.1038/onc.2016.336</a>; open-access copy <a href="https://europepmc.org/article/PMC/PMC5447866">PMC5447866</a>; files from the <a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC5447866.1/PMC5447866.1.pdf">PMC open-data bucket</a>.</li>
+    <li>The news report: <a href="https://clashreport.com/world/articles/mit-president-s-cancer-paper-questioned-over-4-allegedly-dropped-measurements-0mxj366m6rfr">Clash Report, 27 December 2026</a>.</li>
+    <li>Code and data: <a href="https://github.com/ojimba01/fig5e-check">github.com/ojimba01/fig5e-check</a>.</li>
+  </ul>
+  <p class="note">Figures from the paper are © The Authors and reproduced unaltered under CC BY-NC-ND 4.0. Everything else on this site is original and may be reused freely. If you find an error in this check, please open an issue on the repository.</p>
+</section>
+</main>
+<footer>An independent, non-commercial check. Not affiliated with MIT, Duke, the journal or the paper's authors.</footer>
+<div id="tip" role="status"></div>
+
+<script>
+"use strict";
+/* ---------- routing ---------- */
+const VIEWS=["overview","counts","reproduce","lanes","method","limits"];
+function route(){
+  let v=(location.hash||"#/overview").replace("#/","");
+  if(!VIEWS.includes(v)) v="overview";
+  document.querySelectorAll("section.view").forEach(s=>s.classList.toggle("on",s.id===v));
+  document.querySelectorAll("#nav a").forEach(a=>{a.getAttribute("href")==="#/"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
+  window.scrollTo(0,0);
+}
+addEventListener("hashchange",route); route();
+
+/* ---------- statistics ---------- */
+function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];
+  let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(let j=0;j<6;j++)s+=c[j]/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function betacf(a,b,x){let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;
+  for(let m=1;m<=300;m++){let m2=2*m,aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-12)break}return h}
+function ibeta(a,b,x){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));
+  return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b}
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const sd=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)*(v-m),0)/(a.length-1))};
+function ttest(a,b){const n1=a.length,n2=b.length,df=n1+n2-2,v1=sd(a)**2,v2=sd(b)**2,sp=((n1-1)*v1+(n2-1)*v2)/df;
+  const t=(mean(a)-mean(b))/Math.sqrt(sp*(1/n1+1/n2));return{t,df,p:ibeta(df/2,.5,df/(df+t*t))}}
+const fp=p=>p<0.0001?"<0.0001":p.toFixed(4);
+
+/* ---------- helpers ---------- */
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs={},parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e}
+const tip=document.getElementById("tip");
+function showTip(ev,html){tip.innerHTML=html;tip.style.opacity=1;const r=tip.getBoundingClientRect();let x=ev.clientX+14,y=ev.clientY+14;
+  if(x+r.width>innerWidth-8)x=ev.clientX-r.width-14;if(y+r.height>innerHeight-8)y=ev.clientY-r.height-14;tip.style.left=x+"px";tip.style.top=y+"px"}
+function hideTip(){tip.style.opacity=0}
+function bindTip(node,html){node.addEventListener("mousemove",e=>showTip(e,typeof html==="function"?html():html));node.addEventListener("mouseleave",hideTip);
+  node.addEventListener("focus",()=>{const r=node.getBoundingClientRect();showTip({clientX:r.right,clientY:r.top},typeof html==="function"?html():html)});node.addEventListener("blur",hideTip)}
+
+/* ---------- counts chart ---------- */
+(function(){
+  const rows=[["Methods section","“N = 20 women”",11,9,20,0,0,"group split from the Fig. 5d legend"],
+    ["Blot, Fig. 5d","lanes on the gel and its legend",11,9,20,0,0,""],
+    ["Patient table, Fig. S5B","supplementary information",10,9,19,1,0,""],
+    ["Plots, Fig. 5e","each of the four proteins",9,7,16,2,2,""]];
+  const host=document.getElementById("countchart");
+  rows.forEach(r=>{const d=document.createElement("div");d.className="countrow";
+    let dots="";for(let i=0;i<r[2];i++)dots+='<i class="dot"></i>';for(let i=0;i<r[5];i++)dots+='<i class="dot gap"></i>';
+    dots+='<i class="sep"></i>';for(let i=0;i<r[3];i++)dots+='<i class="dot s"></i>';for(let i=0;i<r[6];i++)dots+='<i class="dot s gap"></i>';
+    d.innerHTML=`<div class="where">${r[0]}<small>${r[1]}</small></div><div class="dots" role="img" aria-label="${r[2]} responsive and ${r[3]} resistant">${dots}</div><div class="countnum">${r[2]} + ${r[3]} = ${r[4]}</div>`;
+    host.appendChild(d)});
+})();
+
+/* ---------- data-driven charts ---------- */
+fetch("data/data.json").then(r=>r.json()).then(D=>{
+  const PROT=["UBR5","Dyrk2","Cdh1","MOAP-1"];
+
+  /* scatter plots */
+  const sc=document.getElementById("scatters");
+  PROT.forEach(k=>{
+    const P=D.plots[k],card=document.createElement("div");card.className="card";sc.appendChild(card);
+    const W=440,H=300,m={l:44,r:14,t:34,b:34},pw=W-m.l-m.r,ph=H-m.t-m.b;
+    const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":`${k}: 9 responsive and 7 resistant points redrawn from Figure 5e`});card.appendChild(svg);
+    const y=v=>m.t+ph*(1-v/P.ymax);
+    el("text",{x:m.l,y:18,class:"ttl"},svg,k);
+    el("text",{x:W-m.r,y:18,"text-anchor":"end"},svg,`published P = ${P.published_p.toFixed(4)} · recomputed ${P.recomputed_p.toFixed(4)}`);
+    for(let v=0;v<=P.ymax+1e-9;v+=0.5){el("line",{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),class:v===0?"axis":"grid"},svg);el("text",{x:m.l-8,y:y(v)+4,"text-anchor":"end"},svg,v.toFixed(1))}
+    [["responsive","L",0.28,"Responsive"],["resistant","R",0.72,"Resistant"]].forEach(([key,s,fx,lab])=>{
+      const cx=m.l+pw*fx,c=P.calc[s];
+      el("line",{x1:cx,x2:cx,y1:y(c.mean-c.sd),y2:y(c.mean+c.sd),class:"whisk"},svg);
+      [[c.mean-c.sd,22],[c.mean+c.sd,22],[c.mean,44]].forEach(([v,hw])=>el("line",{x1:cx-hw,x2:cx+hw,y1:y(v),y2:y(v),class:"whisk"},svg));
+      P[key].forEach(pt=>{const px=cx+pt.dx*0.62,py=y(pt.v);let n;
+        if(s==="L")n=el("circle",{cx:px,cy:py,r:5.5,fill:"var(--resp)",stroke:"var(--surface)","stroke-width":2,tabindex:0},svg);
+        else n=el("rect",{x:px-5,y:py-5,width:10,height:10,fill:"var(--resist)",stroke:"var(--surface)","stroke-width":2,tabindex:0},svg);
+        bindTip(n,`<b>${lab}</b><br>${k} = ${pt.v.toFixed(2)}${pt.manual?"<br>added by hand: marker sits on the axis":""}`)});
+      el("text",{x:cx,y:H-12,"text-anchor":"middle"},svg,`${lab} (n = ${c.n})`);
+    });
+  });
+
+  /* p table */
+  let h="<tr><th>Protein</th><th class='num'>Points read</th><th class='num'>Published P</th><th class='num'>Recomputed P</th><th class='num'>Mean ± s.d., responsive</th><th class='num'>Mean ± s.d., resistant</th></tr>";
+  PROT.forEach(k=>{const P=D.plots[k];h+=`<tr><td><b>${k}</b></td><td class="num">${P.calc.L.n} + ${P.calc.R.n}</td><td class="num">${P.published_p.toFixed(4)}</td><td class="num">${P.recomputed_p.toFixed(4)}</td><td class="num">${P.calc.L.mean.toFixed(2)} ± ${P.calc.L.sd.toFixed(2)}</td><td class="num">${P.calc.R.mean.toFixed(2)} ± ${P.calc.R.sd.toFixed(2)}</td></tr>`});
+  document.getElementById("ptable").innerHTML=h;
+
+  /* lane explorer */
+  let prot="UBR5",excl=new Set();
+  const FIT=[6,11,13,16],BLANK=[2,7];
+  const lc=document.getElementById("lanechart"),ro=document.getElementById("readout"),ln=document.getElementById("lanenote");
+  function groups(vals,ex){const a=[],b=[];vals.forEach((v,i)=>{if(ex.has(i+1))return;(i<11?a:b).push(v)});return[a,b]}
+  function drawLanes(){
+    const vals=D.lanes[prot].norm,peak=D.lanes[prot].peak;lc.innerHTML="";
+    const W=1000,H=300,m={l:44,r:10,t:26,b:46},pw=W-m.l-m.r,ph=H-m.t-m.b,ymax=Math.max(2.5,Math.ceil(Math.max(...vals)*2)/2);
+    const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,role:"group","aria-label":`${prot} estimate for each of 20 lanes`});lc.appendChild(svg);
+    const y=v=>m.t+ph*(1-v/ymax),bw=pw/20;
+    for(let v=0;v<=ymax+1e-9;v+=0.5){el("line",{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),class:v===0?"axis":"grid"},svg);el("text",{x:m.l-8,y:y(v)+4,"text-anchor":"end"},svg,v.toFixed(1))}
+    el("text",{x:m.l,y:12},svg,"Band ÷ loading stain, scaled so the 20-lane average is 1");
+    vals.forEach((v,i)=>{const lane=i+1,x=m.l+bw*i+3+(i>=11?6:0)-(i<11?0:0),w=bw-8,out=excl.has(lane),col=i<11?"var(--resp)":"var(--resist)";
+      const hgt=Math.max(2,y(0)-y(v));
+      const r=el("rect",{x,y:y(0)-hgt,width:w,height:hgt,rx:i<11?4:1,fill:out?"transparent":col,stroke:out?"var(--neutral)":"none","stroke-width":1.5,"stroke-dasharray":out?"4 3":"none"},svg);
+      el("text",{x:x+w/2,y:H-28,"text-anchor":"middle"},svg,String(lane));
+      const hit=el("rect",{x:m.l+bw*i+(i>=11?3:0),y:m.t,width:bw,height:ph+20,fill:"transparent",class:"hit",tabindex:0,role:"button","aria-pressed":out?"false":"true","aria-label":`Lane ${lane}, ${i<11?"responsive":"resistant"}, value ${v.toFixed(2)}, ${out?"left out":"included"}`},svg);
+      const toggle=()=>{excl.has(lane)?excl.delete(lane):excl.add(lane);update()};
+      hit.addEventListener("click",toggle);hit.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle()}});
+      bindTip(hit,()=>`<b>Lane ${lane}</b> · ${i<11?"responsive":"resistant"}<br>${prot} estimate ${v.toFixed(2)}${peak[i]>=220?"<br>band is saturated in the image":""}<br>${excl.has(lane)?"left out · click to include":"click to leave out"}`)});
+    el("text",{x:m.l+bw*5.5,y:H-8,"text-anchor":"middle"},svg,"Cisplatin-responsive");
+    el("text",{x:m.l+bw*15.5+6,y:H-8,"text-anchor":"middle"},svg,"Cisplatin-resistant");
+  }
+  function drawHist(){
+    const vals=D.lanes[prot].norm,ps=[];
+    for(let a=0;a<11;a++)for(let b=a+1;b<11;b++)for(let c=11;c<20;c++)for(let d=c+1;d<20;d++){const ex=new Set([a+1,b+1,c+1,d+1]);const[g1,g2]=groups(vals,ex);ps.push(ttest(g1,g2).p)}
+    const below=ps.filter(p=>p<.05).length,host=document.getElementById("hist");host.innerHTML="";
+    const bwid=0.025,xmax=Math.max(0.5,Math.ceil(Math.max(...ps)/0.1)*0.1),nb=Math.round(xmax/bwid),bins=new Array(nb).fill(0);
+    ps.forEach(p=>bins[Math.min(nb-1,Math.floor(p/bwid))]++);
+    const W=1000,H=290,m={l:44,r:14,t:66,b:40},pw=W-m.l-m.r,ph=H-m.t-m.b,ymax=Math.max(...bins);
+    const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":`Histogram of p-values for ${prot} over 1,980 ways to drop four lanes`});host.appendChild(svg);
+    const x=v=>m.l+pw*v/xmax,y=v=>m.t+ph*(1-v/ymax);
+    el("line",{x1:m.l,x2:W-m.r,y1:y(0),y2:y(0),class:"axis"},svg);
+    bins.forEach((c,i)=>{if(!c)return;const r=el("rect",{x:x(i*bwid)+1,y:y(c),width:pw/nb-2,height:y(0)-y(c),rx:3,fill:"var(--neutral-fill)",tabindex:0},svg);
+      bindTip(r,`<b>${c}</b> of 1,980 choices<br>p between ${(i*bwid).toFixed(3)} and ${((i+1)*bwid).toFixed(3)}`)});
+    for(let v=0;v<=xmax+1e-9;v+=0.1)el("text",{x:x(v),y:H-18,"text-anchor":"middle"},svg,v.toFixed(1));
+    el("text",{x:m.l+pw/2,y:H-2,"text-anchor":"middle"},svg,"p-value after leaving out 2 responsive + 2 resistant lanes");
+    el("line",{x1:x(.05),x2:x(.05),y1:m.t-8,y2:y(0),class:"ref"},svg);el("text",{x:x(.05)-6,y:m.t-12,"text-anchor":"end"},svg,"0.05");
+    const[g1,g2]=groups(vals,new Set()),pall=ttest(g1,g2).p,pub=D.plots[prot].published_p;
+    [[pall,"all 20 lanes",-48],[pub,"published",-30]].forEach(([p,lab,dy])=>{el("line",{x1:x(p),x2:x(p),y1:m.t+dy-10,y2:y(0),stroke:"var(--text)","stroke-width":1.5},svg);
+      el("text",{x:x(p)+6,y:m.t+dy,fill:"var(--text)"},svg,`${lab}: ${fp(p)}`).setAttribute("style","fill:var(--text);font-weight:600")});
+    const atOrBelow=ps.filter(p=>p<=pub).length;document.getElementById("histnote").textContent=`${below} of 1,980 choices (${Math.round(100*below/1980)}%) give p < 0.05 for ${prot}, and ${atOrBelow} give a p-value at or below the published ${pub.toFixed(4)}.`;
+  }
+  function update(){
+    drawLanes();const vals=D.lanes[prot].norm,[a,b]=groups(vals,excl);
+    if(a.length<2||b.length<2){ro.innerHTML="<div><b>—</b><span>need at least 2 lanes per group</span></div>";return}
+    const t=ttest(a,b);
+    ro.innerHTML=`<div><b>${a.length} + ${b.length}</b><span>lanes included</span></div><div><b>${mean(a).toFixed(2)}</b><span>responsive mean</span></div><div><b>${mean(b).toFixed(2)}</b><span>resistant mean</span></div><div><b>${fp(t.p)}</b><span>Student's t-test p</span></div><div><b>${t.p<.05?"below":"above"} 0.05</b><span>published: ${D.plots[prot].published_p.toFixed(4)}</span></div>`;
+    const ex=[...excl].sort((x,y)=>x-y);
+    ln.textContent=(ex.length?`Left out: lane${ex.length>1?"s":""} ${ex.join(", ")}. `:"All 20 lanes included. ")+"Rough estimate from the published image at one measurement setting; see the range below.";
+    document.getElementById("pAll").setAttribute("aria-pressed",ex.length===0);
+    document.getElementById("pFit").setAttribute("aria-pressed",ex.join()===FIT.join());
+    document.getElementById("pBlank").setAttribute("aria-pressed",ex.join()===BLANK.join());
+  }
+  document.getElementById("prot").addEventListener("change",e=>{prot=e.target.value;update();drawHist()});
+  document.getElementById("pAll").addEventListener("click",()=>{excl=new Set();update()});
+  document.getElementById("pFit").addEventListener("click",()=>{excl=new Set(FIT);update()});
+  document.getElementById("pBlank").addEventListener("click",()=>{excl=new Set(BLANK);update()});
+  update();drawHist();
+
+  /* sensitivity strip */
+  (function(){
+    const host=document.getElementById("sens"),W=1000,rowH=52,m={l:86,r:150,t:34,b:40},H=m.t+rowH*4+m.b,pw=W-m.l-m.r;
+    const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"All-20-lanes p-value under 27 measurement settings, for each protein"});host.appendChild(svg);
+    const lo=Math.log10(0.0005),hi=Math.log10(1),x=p=>m.l+pw*(Math.log10(p)-lo)/(hi-lo);
+    [0.001,0.01,0.1,1].forEach(v=>{el("line",{x1:x(v),x2:x(v),y1:m.t,y2:H-m.b,class:"grid"},svg);el("text",{x:x(v),y:H-m.b+18,"text-anchor":"middle"},svg,String(v))});
+    el("text",{x:m.l+pw/2,y:H-4,"text-anchor":"middle"},svg,"p-value with all 20 lanes (log scale)");
+    el("line",{x1:x(.05),x2:x(.05),y1:m.t-10,y2:H-m.b,class:"ref"},svg);el("text",{x:x(.05)+6,y:m.t-12},svg,"0.05");
+    PROT.forEach((k,r)=>{const cy=m.t+rowH*(r+.5);el("text",{x:m.l-12,y:cy+4,"text-anchor":"end",style:"fill:var(--text);font-weight:600"},svg,k);
+      el("line",{x1:m.l,x2:W-m.r,y1:cy,y2:cy,class:"axis"},svg);
+      D.sensitivity.forEach((s,i)=>{const def=s.normaliser==="CBB"&&s.lane_width===0.76&&s.background_pct===20;
+        const jy=cy+((i%9)-4)*3.6;
+        const c=el("circle",{cx:x(s[k]),cy:jy,r:def?6:4.5,fill:def?"var(--text)":"var(--neutral)","fill-opacity":def?1:.75,stroke:"var(--surface)","stroke-width":1.5,tabindex:0},svg);
+        bindTip(c,`<b>${k}: p = ${fp(s[k])}</b><br>divided by: ${s.normaliser==="CBB"?"loading stain":s.normaliser==="none"?"nothing":s.normaliser}<br>lane width sampled: ${Math.round(s.lane_width*100)}%<br>background: ${s.background_pct}th percentile${def?"<br>setting used in the chart above":""}`)});
+      const below=D.sensitivity.filter(s=>s[k]<.05).length;el("text",{x:W-6,y:cy+4,"text-anchor":"end"},svg,`${below} of 27 below 0.05`)});
+    let h="<tr><th>Divided by</th><th class='num'>Lane width</th><th class='num'>Background pct</th>"+PROT.map(k=>`<th class='num'>${k}</th>`).join("")+"</tr>";
+    D.sensitivity.forEach(s=>{h+=`<tr><td>${s.normaliser==="CBB"?"Loading stain":s.normaliser==="none"?"Nothing":s.normaliser}</td><td class="num">${Math.round(s.lane_width*100)}%</td><td class="num">${s.background_pct}</td>`+PROT.map(k=>`<td class="num">${fp(s[k])}</td>`).join("")+"</tr>"});
+    document.getElementById("senstable").innerHTML=h;
+  })();
+}).catch(e=>{document.querySelectorAll("#scatters,#lanechart,#hist,#sens").forEach(n=>n.textContent="Could not load data/data.json: "+e.message)});
+</script>
+</body>
+</html>
