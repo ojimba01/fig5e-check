@@ -562,7 +562,7 @@ fetch("data/overlap.json").then(r=>r.json()).then(O=>{
       el("text",{x:W-m.r,y:y(R.published_p)-6,"text-anchor":"end",style:"paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round;fill:var(--text);font-weight:600"},svg,`published ${R.published_p.toFixed(4)}`);
       const v=el("circle",{cx:x(R.visible.mismatch),cy:y(R.visible.p),r:6.5,fill:"var(--text)",stroke:"var(--surface)","stroke-width":2,tabindex:0},svg);
       bindTip(v,`<b>16 visible points</b><br>p = ${fp(R.visible.p)}<br>mismatch with drawn lines: ${R.visible.mismatch.toFixed(3)}`);
-      const below=y(R.visible.p)+20<H-m.b-4;
+      const below=y(R.visible.p)-14<m.t+8;
       el("text",{x:x(R.visible.mismatch)+12,y:y(R.visible.p)+(below?20:-14),style:"paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round;fill:var(--text);font-weight:600"},svg,"16 visible points");
     });
     document.getElementById("ov19").setAttribute("aria-pressed",total==="19");document.getElementById("ov20").setAttribute("aria-pressed",total==="20");
