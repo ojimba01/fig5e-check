@@ -30,6 +30,7 @@ bash analysis/run_all.sh
 | `analysis/densito.py` | Estimates all 20 lane values from the published blot image |
 | `analysis/joint.py` | Searches for the set of four lanes whose removal best matches the published plots |
 | `analysis/export.py` | Repeats the estimate under 27 measurement settings and writes `data/data.json` for the site |
+| `analysis/overlap.py` | Tests whether points hidden behind visible markers could account for the missing samples |
 
 ## Limits
 

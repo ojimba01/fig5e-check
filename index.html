@@ -123,6 +123,7 @@ ul.plain li{margin-bottom:7px}
     <a href="#/overview">Overview</a>
     <a href="#/counts">The counts</a>
     <a href="#/reproduce">The p-values</a>
+    <a href="#/overlap">Hidden points?</a>
     <a href="#/lanes">The four missing lanes</a>
     <a href="#/method">Methodology</a>
     <a href="#/limits">Limits &amp; sources</a>
@@ -211,6 +212,43 @@ ul.plain li{margin-bottom:7px}
   <div class="card scroll"><table id="ptable"></table></div>
   <p class="note" style="margin-top:12px">MOAP-1 differs in the third decimal because two of its markers overlap in the figure, which limits how precisely they can be read. As a second check, the means and error bars drawn in the paper's own plots match the means and standard deviations of our extracted points to within 0.005.</p>
   <div class="callout"><p style="margin:0"><b>What this rules out.</b> The p-values were not mistyped or miscalculated: they follow from the points in the plots. The analysis is internally consistent for 9 responsive and 7 resistant samples. The open question is only which samples those were, and why the other four are absent.</p></div>
+  <div class="next"><a href="#/overlap">Next: could points be hidden? →</a></div>
+</section>
+
+<!-- ================= OVERLAP ================= -->
+<section class="view" id="overlap">
+  <div class="kicker">An objection, tested</div>
+  <h2>Could the missing points be hidden behind others?</h2>
+  <p class="lede">The Fig. 5e legend never states a sample size. We get 16 by counting markers. If some markers sat exactly on top of others, the true number could be higher. We tested that, and it does not hold up.</p>
+
+  <h3>Two kinds of overlap</h3>
+  <ul class="plain">
+    <li><b>Partial overlap.</b> Two markers that touch or half-cover each other still show as a blob wider or taller than one marker. Our script flags any blob much larger than a single marker. One was flagged, in the MOAP-1 resistant group, and it is a single marker: counting it as two breaks the match with the paper's drawn error bars.</li>
+    <li><b>Exact overlap.</b> One marker completely behind another leaves no trace in the image. This is the case that needs a real test.</li>
+  </ul>
+
+  <h3>The test</h3>
+  <p>The paper's plots carry two independent records of the data besides the markers: the mean and error-bar lines drawn in each plot, and the printed p-value. Hidden points would change both.</p>
+  <p>So for each protein we took the 16 visible points and tried every way of adding hidden copies of visible values to reach 19 samples (10 + 9, as in the patient table) or 20 samples (11 + 9, as on the blot). That is 252 and 1,260 arrangements per protein. An arrangement is credible only if it matches the drawn lines <i>and</i> gives the published p-value.</p>
+
+  <div class="legend"><span><svg width="14" height="14" style="display:inline;width:14px"><circle cx="7" cy="7" r="4" fill="var(--neutral)"/></svg>One arrangement with hidden points</span><span><svg width="14" height="14" style="display:inline;width:14px"><circle cx="7" cy="7" r="6" fill="var(--text)"/></svg>The 16 visible points, nothing hidden</span><span><svg width="22" height="14" style="display:inline;width:22px"><line x1="0" x2="22" y1="7" y2="7" class="ref"/></svg>Published p-value</span></div>
+  <div class="controls"><span class="note">Show arrangements totalling</span><button id="ov19" aria-pressed="false">19 samples</button><button id="ov20" aria-pressed="true">20 samples</button></div>
+  <div class="grid" id="ovcharts" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))"></div>
+  <p class="note" style="margin-top:10px">How to read it: a credible arrangement would sit inside the shaded strip on the left (it matches the paper's drawn lines) and on the dashed line (it gives the published p-value). In every plot, only the 16 visible points do both.</p>
+
+  <h3>The numbers</h3>
+  <div class="card scroll"><table id="ovtable"></table></div>
+  <div class="callout"><p style="margin:0"><b>Result.</b> For Dyrk2, Cdh1 and MOAP-1, no arrangement with hidden points matches the paper's drawn lines at all. For UBR5, 8 of 1,260 arrangements come close on the lines, but they give p ≈ 0.010 to 0.011, about half the published 0.0190. Hidden points make a result look more significant than what the paper printed, because a p-value depends on sample size.</p></div>
+
+  <h3>One more clue</h3>
+  <p>Where two samples have nearly the same value, the plots place them side by side, not on top of each other. That is how this style of plot is designed: it spreads tied points sideways so that none are hidden. You can see it in every panel of the original figure.</p>
+
+  <h3>What this test assumes</h3>
+  <ul class="plain">
+    <li>A hidden point is modelled as an exact copy of a visible value. A point hidden only partly would be visible and is covered by the blob-size check.</li>
+    <li>“Matches the drawn lines” means all four numbers (two means, two standard deviations) fall within 0.015 units of the lines in the paper. Our own reading of those lines is good to about 0.005.</li>
+  </ul>
+  <p class="note">Script: <a href="https://github.com/ojimba01/fig5e-check/blob/main/analysis/overlap.py"><code>analysis/overlap.py</code></a>. Output: <a href="data/overlap.json"><code>data/overlap.json</code></a>.</p>
   <div class="next"><a href="#/lanes">Next: the four missing lanes →</a></div>
 </section>
 
@@ -294,6 +332,8 @@ bash analysis/run_all.sh     # needs curl, poppler-utils, ImageMagick, python3 +
       <p>Script: <a href="https://github.com/ojimba01/fig5e-check/blob/main/analysis/export.py"><code>analysis/export.py</code></a>. We repeated the measurement with three lane widths, three background levels and three normalizers (loading stain, Hsp70, none). We report the whole range, because picking one setting would let us produce whichever answer we liked.</p></li>
     <li><h3>Look for the missing four</h3>
       <p>Script: <a href="https://github.com/ojimba01/fig5e-check/blob/main/analysis/joint.py"><code>analysis/joint.py</code></a>. For each of the 1,980 ways to drop two responsive and two resistant lanes, we compared the remaining 16 values with the published points for all four proteins. No candidate stands out clearly, so we do not claim to have identified them.</p></li>
+    <li><h3>Test whether points could be hidden</h3>
+      <p>Script: <a href="https://github.com/ojimba01/fig5e-check/blob/main/analysis/overlap.py"><code>analysis/overlap.py</code></a>. Because the count of 16 comes from counting markers, we tried every way of hiding extra points exactly behind visible ones to reach 19 or 20 samples, and checked each against the paper's drawn lines and printed p-values. None fits both. Details on the <a href="#/overlap">Hidden points?</a> page.</p></li>
     <li><h3>Rerun everything from scratch</h3>
       <p>Before publishing we deleted our working files, ran <code>run_all.sh</code> on a clean download, and confirmed the same numbers came out. The page you are reading draws its charts from <a href="data/data.json"><code>data/data.json</code></a>, the output of that run, and recomputes the t-tests in your browser.</p></li>
   </ol>
@@ -337,7 +377,7 @@ bash analysis/run_all.sh     # needs curl, poppler-utils, ImageMagick, python3 +
 <script>
 "use strict";
 /* ---------- routing ---------- */
-const VIEWS=["overview","counts","reproduce","lanes","method","limits"];
+const VIEWS=["overview","counts","reproduce","overlap","lanes","method","limits"];
 function route(){
   let v=(location.hash||"#/overview").replace("#/","");
   if(!VIEWS.includes(v)) v="overview";
@@ -495,6 +535,46 @@ fetch("data/data.json").then(r=>r.json()).then(D=>{
     document.getElementById("senstable").innerHTML=h;
   })();
 }).catch(e=>{document.querySelectorAll("#scatters,#lanechart,#hist,#sens").forEach(n=>n.textContent="Could not load data/data.json: "+e.message)});
+/* ---------- hidden-points test ---------- */
+fetch("data/overlap.json").then(r=>r.json()).then(O=>{
+  const PROT=["UBR5","Dyrk2","Cdh1","MOAP-1"],host=document.getElementById("ovcharts");let total="20";
+  const XMAX=0.2;
+  function draw(){
+    host.innerHTML="";
+    PROT.forEach(k=>{
+      const R=O.proteins[k],C=R.cases[total],card=document.createElement("div");card.className="card";host.appendChild(card);
+      const W=440,H=310,m={l:52,r:14,t:40,b:44},pw=W-m.l-m.r,ph=H-m.t-m.b;
+      const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":`${k}: p-value against mismatch with the drawn lines for ${C.n_arrangements} arrangements totalling ${total} samples`});card.appendChild(svg);
+      const all=C.points.map(d=>d[1]).concat([R.published_p,R.visible.p]);
+      const lo=Math.floor(Math.log10(Math.min(...all))-0.15),hi=Math.ceil(Math.log10(Math.max(...all))+0.05);
+      const x=v=>m.l+pw*Math.min(v,XMAX)/XMAX,y=p=>m.t+ph*(1-(Math.log10(p)-lo)/(hi-lo));
+      el("text",{x:m.l,y:16,class:"ttl"},svg,k);
+      el("text",{x:W-m.r,y:16,"text-anchor":"end"},svg,`${C.n_matching_lines} of ${C.n_arrangements.toLocaleString()} match the drawn lines`);
+      el("rect",{x:x(0),y:m.t,width:x(O.tolerance)-x(0),height:ph,fill:"var(--neutral-fill)","fill-opacity":.35},svg);
+      for(let e=lo;e<=hi;e++){el("line",{x1:m.l,x2:W-m.r,y1:y(10**e),y2:y(10**e),class:"grid"},svg);el("text",{x:m.l-8,y:y(10**e)+4,"text-anchor":"end"},svg,e>=0?"1":(10**e).toFixed(-e))}
+      [0,0.05,0.1,0.15,0.2].forEach(v=>el("text",{x:x(v),y:H-m.b+16,"text-anchor":"middle"},svg,v===XMAX?"0.20+":v.toFixed(2)));
+      el("line",{x1:m.l,x2:W-m.r,y1:H-m.b,y2:H-m.b,class:"axis"},svg);
+      el("text",{x:m.l+pw/2,y:H-6,"text-anchor":"middle"},svg,"Mismatch with the paper's drawn mean and error bars");
+      el("text",{x:m.l-40,y:m.t-10},svg,"p-value");
+      C.points.forEach(d=>{const c=el("circle",{cx:x(d[0]),cy:y(d[1]),r:2.6,fill:"var(--neutral)","fill-opacity":.55},svg);
+        bindTip(c,`<b>${total} samples, some hidden</b><br>p = ${fp(d[1])}<br>mismatch with drawn lines: ${d[0].toFixed(3)}`)});
+      el("line",{x1:m.l,x2:W-m.r,y1:y(R.published_p),y2:y(R.published_p),class:"ref"},svg);
+      el("text",{x:W-m.r,y:y(R.published_p)-6,"text-anchor":"end",style:"paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round;fill:var(--text);font-weight:600"},svg,`published ${R.published_p.toFixed(4)}`);
+      const v=el("circle",{cx:x(R.visible.mismatch),cy:y(R.visible.p),r:6.5,fill:"var(--text)",stroke:"var(--surface)","stroke-width":2,tabindex:0},svg);
+      bindTip(v,`<b>16 visible points</b><br>p = ${fp(R.visible.p)}<br>mismatch with drawn lines: ${R.visible.mismatch.toFixed(3)}`);
+      const below=y(R.visible.p)+20<H-m.b-4;
+      el("text",{x:x(R.visible.mismatch)+12,y:y(R.visible.p)+(below?20:-14),style:"paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round;fill:var(--text);font-weight:600"},svg,"16 visible points");
+    });
+    document.getElementById("ov19").setAttribute("aria-pressed",total==="19");document.getElementById("ov20").setAttribute("aria-pressed",total==="20");
+  }
+  document.getElementById("ov19").addEventListener("click",()=>{total="19";draw()});
+  document.getElementById("ov20").addEventListener("click",()=>{total="20";draw()});
+  draw();
+  let h="<tr><th>Protein</th><th class='num'>Published P</th><th class='num'>P, 16 visible points</th><th class='num'>19 samples: arrangements matching the drawn lines</th><th class='num'>20 samples: arrangements matching the drawn lines</th><th class='num'>P of those that match</th></tr>";
+  PROT.forEach(k=>{const R=O.proteins[k],a=R.cases["19"],b=R.cases["20"],pr=b.p_range_matching||a.p_range_matching;
+    h+=`<tr><td><b>${k}</b></td><td class="num">${R.published_p.toFixed(4)}</td><td class="num">${R.visible.p.toFixed(4)}</td><td class="num">${a.n_matching_lines} of ${a.n_arrangements}</td><td class="num">${b.n_matching_lines} of ${b.n_arrangements.toLocaleString()}</td><td class="num">${pr?pr[0].toFixed(4)+" to "+pr[1].toFixed(4):"none match"}</td></tr>`});
+  document.getElementById("ovtable").innerHTML=h;
+}).catch(e=>{document.getElementById("ovcharts").textContent="Could not load data/overlap.json: "+e.message});
 </script>
 </body>
 </html>
