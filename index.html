@@ -125,6 +125,7 @@ ul.plain li{margin-bottom:7px}
     <a href="#/reproduce">The p-values</a>
     <a href="#/overlap">Hidden points?</a>
     <a href="#/lanes">The four missing lanes</a>
+    <a href="#/reasons">Legitimate reasons?</a>
     <a href="#/method">Methodology</a>
     <a href="#/limits">Limits &amp; sources</a>
   </nav>
@@ -294,6 +295,56 @@ ul.plain li{margin-bottom:7px}
     <li>Two responsive lanes (2 and 7) show almost no UBR5 at all, yet the published plot has only one point at zero. If one of those was removed, that also hurts the conclusion.</li>
   </ul>
   <p>A set of exclusions chosen to rig the result would be expected to point one way. This pattern does not, though the measurements are too rough to lean on.</p>
+  <div class="next"><a href="#/reasons">Next: legitimate reasons? →</a></div>
+</section>
+
+<!-- ================= REASONS ================= -->
+<section class="view" id="reasons">
+  <div class="kicker">The other side of the question</div>
+  <h2>Could there be a legitimate reason?</h2>
+  <p class="lede">Yes. Leaving samples out of an analysis is routine and often correct. We listed the ordinary reasons a lab would do it and checked each one against what the paper shows.</p>
+  <p>Excluding samples is acceptable when three things hold: the rule was set before looking at the results, it was applied to every sample alike, and it is reported. The paper fails the third. Whether it meets the first two cannot be known from outside.</p>
+
+  <h3>The strongest clue: the same samples are missing everywhere</h3>
+  <p>All four proteins are plotted as 9 + 7. That means four whole samples left the analysis, not four inconvenient values. Removing whole samples is what a quality or eligibility rule does. Pruning individual values to improve one result would be expected to leave different counts in different plots.</p>
+
+  <h3>Six ordinary explanations, checked</h3>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))">
+    <div class="card verdict"><span class="tag unk"><i>?</i>Plausible, partly supported</span>
+      <h3>1. The samples failed a quality check</h3>
+      <p>Tumor tissue stored since 1999 to 2002 can be degraded, and the Methods say each sample was graded for its share of tumor against surrounding tissue. Either could disqualify a sample for every protein at once. On the gel, lane 7 has a banding pattern unlike any other lane and no UBR5 signal, and lane 6 has the weakest loading. But removing the visibly poorest lanes does not reproduce the published plots better than a typical choice of four.</p></div>
+    <div class="card verdict"><span class="tag unk"><i>?</i>Total fits, split does not</span>
+      <h3>2. The patients did not meet the clinical criteria</h3>
+      <p>The patient table already has 19 patients, not 20, so one sample is already unaccounted for there. Of those 19, exactly 16 have confirmed stage 3c disease: 7 responders and 9 non-responders. That total equals the number of plotted points, but the plots show 9 responsive and 7 resistant, the other way round. So a stage rule does not explain the plots as published.</p></div>
+    <div class="card verdict"><span class="tag no"><i>✕</i>Does not fit</span>
+      <h3>3. Statistical outliers were removed</h3>
+      <p>We ran two standard outlier tests on both the 16 plotted points and our 20-lane estimates. Grubbs' test flags nothing. Tukey's rule flags two MOAP-1 points, and both are still in the published plot; on our lane estimates it flags different lanes for different proteins. Outlier removal would also be done protein by protein, which would not leave 9 + 7 every time.</p></div>
+    <div class="card verdict"><span class="tag no"><i>✕</i>Does not fit well</span>
+      <h3>4. The bands were outside the measurable range</h3>
+      <p>Bands that are saturated or absent cannot be measured reliably and are sometimes left out. But that also varies by protein, so it would not give identical counts in all four plots. The UBR5 plot also keeps a value of zero.</p></div>
+    <div class="card verdict"><span class="tag unk"><i>?</i>Cannot be tested</span>
+      <h3>5. A different blot was measured</h3>
+      <p>The numbers may come from a repeat run that included only 16 samples, for instance because some tissue ran out, while the figure shows the fullest blot. Published images cannot confirm or exclude this.</p></div>
+    <div class="card verdict"><span class="tag unk"><i>?</i>Cannot be tested</span>
+      <h3>6. A record-keeping error</h3>
+      <p>The 20 against 19 mismatch between the Methods and the patient table shows the sample bookkeeping was not tight. Four samples may have been dropped from a spreadsheet by mistake.</p></div>
+  </div>
+
+  <h3>What the gel shows about sample quality</h3>
+  <p>Two things can be read off the loading stain for each lane: how much protein was loaded, and whether the banding pattern looks like the other lanes. A degraded sample, or one that is mostly non-tumor tissue, gives a different pattern.</p>
+  <div class="legend"><span><i class="sw r"></i>Responsive, lanes 1–11</span><span><i class="sw s"></i>Resistant, lanes 12–20</span></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))">
+    <div class="card"><div id="qload"></div></div>
+    <div class="card"><div id="qsim"></div></div>
+  </div>
+  <p class="note" id="qnote" style="margin-top:10px"></p>
+
+  <h3>Outlier tests</h3>
+  <div class="card scroll"><table id="outtable"></table></div>
+  <p class="note" style="margin-top:10px">Grubbs' test at the 0.05 level, one pass per group; Tukey's rule flags values more than 1.5 interquartile ranges beyond the quartiles. Lane values are our rough estimates from the published image.</p>
+
+  <div class="callout"><p style="margin:0"><b>Where this leaves things.</b> Innocent explanations exist, and the most natural one, that four samples were removed as whole samples for quality or eligibility, fits the clearest pattern in the data. None can be confirmed from the published record, and none is excluded except routine outlier removal. Even in the best case the paper should have said so: one sentence in the legend giving the number analyzed and the reason for the rest. A correction stating that would settle the matter.</p></div>
+  <p class="note">Script: <a href="https://github.com/ojimba01/fig5e-check/blob/main/analysis/explanations.py"><code>analysis/explanations.py</code></a>. Output: <a href="data/explanations.json"><code>data/explanations.json</code></a>.</p>
   <div class="next"><a href="#/method">Next: methodology →</a></div>
 </section>
 
@@ -334,6 +385,8 @@ bash analysis/run_all.sh     # needs curl, poppler-utils, ImageMagick, python3 +
       <p>Script: <a href="https://github.com/ojimba01/fig5e-check/blob/main/analysis/joint.py"><code>analysis/joint.py</code></a>. For each of the 1,980 ways to drop two responsive and two resistant lanes, we compared the remaining 16 values with the published points for all four proteins. No candidate stands out clearly, so we do not claim to have identified them.</p></li>
     <li><h3>Test whether points could be hidden</h3>
       <p>Script: <a href="https://github.com/ojimba01/fig5e-check/blob/main/analysis/overlap.py"><code>analysis/overlap.py</code></a>. Because the count of 16 comes from counting markers, we tried every way of hiding extra points exactly behind visible ones to reach 19 or 20 samples, and checked each against the paper's drawn lines and printed p-values. None fits both. Details on the <a href="#/overlap">Hidden points?</a> page.</p></li>
+    <li><h3>Check the innocent explanations</h3>
+      <p>Script: <a href="https://github.com/ojimba01/fig5e-check/blob/main/analysis/explanations.py"><code>analysis/explanations.py</code></a>. We ran standard outlier tests on the plotted points and on our lane estimates, measured two signs of sample quality from the loading stain, and compared the patient table's categories with the plotted counts. Details on the <a href="#/reasons">Legitimate reasons?</a> page.</p></li>
     <li><h3>Rerun everything from scratch</h3>
       <p>Before publishing we deleted our working files, ran <code>run_all.sh</code> on a clean download, and confirmed the same numbers came out. The page you are reading draws its charts from <a href="data/data.json"><code>data/data.json</code></a>, the output of that run, and recomputes the t-tests in your browser.</p></li>
   </ol>
@@ -359,7 +412,7 @@ bash analysis/run_all.sh     # needs curl, poppler-utils, ImageMagick, python3 +
     <li>Record-keeping errors, which the mismatch between 20 and 19 patients also hints at.</li>
     <li>Samples were removed because of the values they gave.</li>
   </ul>
-  <p>Only the last would be misconduct, and nothing in the published record separates it from the others. Any of the first three is still a reporting failure: exclusions should be stated and justified.</p>
+  <p>We checked the ordinary explanations against the figure on the <a href="#/reasons">Legitimate reasons?</a> page. Only the last would be misconduct, and nothing in the published record separates it from the others. Any of the first three is still a reporting failure: exclusions should be stated and justified.</p>
   <h3>What would settle it</h3>
   <p>The authors' quantification values for all 20 lanes, with a record of which were excluded, when and why. A correction to the paper stating the true n for Fig. 5e would resolve the reporting problem whatever the answer.</p>
   <h3>Sources</h3>
@@ -377,7 +430,7 @@ bash analysis/run_all.sh     # needs curl, poppler-utils, ImageMagick, python3 +
 <script>
 "use strict";
 /* ---------- routing ---------- */
-const VIEWS=["overview","counts","reproduce","overlap","lanes","method","limits"];
+const VIEWS=["overview","counts","reproduce","overlap","lanes","reasons","method","limits"];
 function route(){
   let v=(location.hash||"#/overview").replace("#/","");
   if(!VIEWS.includes(v)) v="overview";
@@ -575,6 +628,39 @@ fetch("data/overlap.json").then(r=>r.json()).then(O=>{
     h+=`<tr><td><b>${k}</b></td><td class="num">${R.published_p.toFixed(4)}</td><td class="num">${R.visible.p.toFixed(4)}</td><td class="num">${a.n_matching_lines} of ${a.n_arrangements}</td><td class="num">${b.n_matching_lines} of ${b.n_arrangements.toLocaleString()}</td><td class="num">${pr?pr[0].toFixed(4)+" to "+pr[1].toFixed(4):"none match"}</td></tr>`});
   document.getElementById("ovtable").innerHTML=h;
 }).catch(e=>{document.getElementById("ovcharts").textContent="Could not load data/overlap.json: "+e.message});
+/* ---------- legitimate reasons ---------- */
+fetch("data/explanations.json").then(r=>r.json()).then(E=>{
+  function laneDots(hostId,vals,title,ymin,ymax,step,fmt,refv,reflab){
+    const host=document.getElementById(hostId),W=440,H=260,m={l:44,r:12,t:34,b:44},pw=W-m.l-m.r,ph=H-m.t-m.b;
+    const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":title+" for each of 20 lanes"});host.appendChild(svg);
+    const y=v=>m.t+ph*(1-(v-ymin)/(ymax-ymin)),x=i=>m.l+pw*(i+.5)/20;
+    el("text",{x:m.l,y:16,class:"ttl"},svg,title);
+    for(let v=ymin;v<=ymax+1e-9;v+=step){el("line",{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),class:"grid"},svg);el("text",{x:m.l-8,y:y(v)+4,"text-anchor":"end"},svg,v.toFixed(2))}
+    if(refv!=null){el("line",{x1:m.l,x2:W-m.r,y1:y(refv),y2:y(refv),class:"axis"},svg)}
+    const lo=vals.indexOf(Math.min(...vals));
+    vals.forEach((v,i)=>{const col=i<11?"var(--resp)":"var(--resist)",cx=x(i),cy=y(v);
+      if(refv!=null)el("line",{x1:cx,x2:cx,y1:y(refv),y2:cy,stroke:col,"stroke-width":2,"stroke-opacity":.45},svg);
+      const n=i<11?el("circle",{cx,cy,r:5,fill:col,stroke:"var(--surface)","stroke-width":2,tabindex:0},svg):el("rect",{x:cx-4.5,y:cy-4.5,width:9,height:9,fill:col,stroke:"var(--surface)","stroke-width":2,tabindex:0},svg);
+      bindTip(n,`<b>Lane ${i+1}</b> · ${i<11?"responsive":"resistant"}<br>${title.toLowerCase()}: ${fmt(v)}`);
+      if(i%2===0||i===19)el("text",{x:cx,y:H-m.b+16,"text-anchor":"middle"},svg,String(i+1))});
+    el("text",{x:x(lo)+9,y:y(vals[lo])+4,style:"fill:var(--text);font-weight:600"},svg,`lane ${lo+1}`);
+    el("text",{x:m.l+pw/2,y:H-6,"text-anchor":"middle"},svg,"Lane");
+  }
+  const Q=E.quality;
+  laneDots("qload",Q.loading_rel,"Protein loaded, relative to the typical lane",0.7,1.2,0.1,v=>v.toFixed(2),1,"");
+  laneDots("qsim",Q.pattern_similarity,"Banding pattern similarity to the typical lane",0.75,1.0,0.05,v=>v.toFixed(2),null,"");
+  const c=E.fit.candidates;
+  document.getElementById("qnote").textContent=`Lane 7 is the one clearly unusual sample: its pattern similarity is ${Q.pattern_similarity[6].toFixed(2)} where every other lane is ${Math.min(...Q.pattern_similarity.filter((_,i)=>i!==6)).toFixed(2)} or higher. Loading is lower across lanes 1 to 7 than across the rest, which is why the paper divides each band by its lane's stain. As a test, we removed the two least typical lanes in each group (lanes ${c.least_typical_pattern.lanes.join(", ")}) and compared the remaining 16 with the published plots: that choice ranks ${c.least_typical_pattern.rank.toLocaleString()} of ${E.fit.n_sets.toLocaleString()} possible choices. Removing the two most weakly loaded in each group (lanes ${c.lowest_loading.lanes.join(", ")}) ranks ${c.lowest_loading.rank.toLocaleString()}. Neither stands out, though the comparison itself is rough.`;
+  const PROT=["UBR5","Dyrk2","Cdh1","MOAP-1"];
+  let h="<tr><th>Protein</th><th>16 plotted points: Grubbs</th><th>16 plotted points: Tukey</th><th>20 lane estimates: Grubbs</th><th>20 lane estimates: Tukey</th></tr>";
+  PROT.forEach(k=>{const a=E.outliers.plotted[k],b=E.outliers.lanes[k];
+    const g1=(a.responsive.grubbs.flag||a.resistant.grubbs.flag)?"flagged":"none flagged";
+    const t1=a.responsive.tukey_values.concat(a.resistant.tukey_values);
+    const g2=(b.responsive.grubbs.flag||b.resistant.grubbs.flag)?"flagged":"none flagged";
+    const t2=b.responsive.tukey_lanes.concat(b.resistant.tukey_lanes);
+    h+=`<tr><td><b>${k}</b></td><td>${g1}</td><td>${t1.length?t1.map(v=>v.toFixed(2)).join(", ")+" (both kept in the plot)":"none flagged"}</td><td>${g2}</td><td>${t2.length?"lane"+(t2.length>1?"s ":" ")+t2.join(", "):"none flagged"}</td></tr>`});
+  document.getElementById("outtable").innerHTML=h;
+}).catch(e=>{document.getElementById("qload").textContent="Could not load data/explanations.json: "+e.message});
 </script>
 </body>
 </html>
